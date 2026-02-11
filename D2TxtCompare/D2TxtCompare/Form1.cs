@@ -35,7 +35,8 @@ namespace D2TxtCompare
             foreach (string sourceFile in sourceFiles)
             {
                 string fileName = Path.GetFileName(sourceFile);
-                string targetFile = Array.Find(targetFiles, f => Path.GetFileName(f).Equals(fileName, StringComparison.OrdinalIgnoreCase));
+                string targetFile = Array.Find(targetFiles,
+                    f => Path.GetFileName(f).Equals(fileName, StringComparison.OrdinalIgnoreCase));
 
                 if (targetFile != null)
                     CompareFilesBatch(sourceFile, targetFile);
@@ -53,7 +54,8 @@ namespace D2TxtCompare
             var allHeaders = new HashSet<string>(sourceData.Keys);
             allHeaders.UnionWith(targetData.Keys);
 
-            string rowHeaderColumn = allHeaders.FirstOrDefault(header => sourceData.ContainsKey(header) && targetData.ContainsKey(header));
+            string rowHeaderColumn = allHeaders.FirstOrDefault(header =>
+                sourceData.ContainsKey(header) && targetData.ContainsKey(header));
             if (rowHeaderColumn == null)
             {
                 Debug.WriteLine("Row header column not found in both files.");
@@ -108,7 +110,8 @@ namespace D2TxtCompare
             var allHeaders = new HashSet<string>(sourceData.Keys);
             allHeaders.UnionWith(targetData.Keys);
 
-            string rowHeaderColumn = allHeaders.FirstOrDefault(header => sourceData.ContainsKey(header) && targetData.ContainsKey(header));
+            string rowHeaderColumn = allHeaders.FirstOrDefault(header =>
+                sourceData.ContainsKey(header) && targetData.ContainsKey(header));
             if (rowHeaderColumn == null)
             {
                 Debug.WriteLine("Row header column not found in both files.");
@@ -187,7 +190,8 @@ namespace D2TxtCompare
         }
 
         //Function to allow multiple identical entries in the removedRows list (unused entries)
-        private Dictionary<string, int> GetRemovedRows(Dictionary<string, List<string>> file1Data, Dictionary<string, List<string>> file2Data, string rowHeaderColumn)
+        private Dictionary<string, int> GetRemovedRows(Dictionary<string, List<string>> file1Data,
+            Dictionary<string, List<string>> file2Data, string rowHeaderColumn)
         {
             var removedRows = new Dictionary<string, int>();
             foreach (var row in file1Data[rowHeaderColumn])
@@ -197,6 +201,7 @@ namespace D2TxtCompare
                 else
                     removedRows[row] = 1;
             }
+
             foreach (var row in file2Data[rowHeaderColumn])
             {
                 if (removedRows.ContainsKey(row))
@@ -206,6 +211,7 @@ namespace D2TxtCompare
                         removedRows.Remove(row);
                 }
             }
+
             return removedRows;
         }
 
@@ -217,10 +223,12 @@ namespace D2TxtCompare
                 for (int i = 0; i < kvp.Value; i++)
                     list.Add(kvp.Key);
             }
+
             return list;
         }
 
-        private List<(string, List<string>)> GetGroupedDifferences(Dictionary<string, List<string>> file1Data, Dictionary<string, List<string>> file2Data, HashSet<string> allHeaders, string rowHeaderColumn)
+        private List<(string, List<string>)> GetGroupedDifferences(Dictionary<string, List<string>> file1Data,
+            Dictionary<string, List<string>> file2Data, HashSet<string> allHeaders, string rowHeaderColumn)
         {
             var groupedDifferences = new Dictionary<string, List<(string, string)>>();
 
@@ -298,24 +306,22 @@ namespace D2TxtCompare
             });
 
             // Sort the groups by row index and then by column index
-            var sortedGroups = groupedDifferences.OrderBy(pair => int.Parse(Regex.Match(pair.Key, @"Row (\d+)").Groups[1].Value))
-                                                  .Select(pair =>
-                                                  {
-                                                      var sortedDifferences = pair.Value.OrderBy(t => int.Parse(t.Item2)).ToList();
-                                                      return (pair.Key, sortedDifferences.Select(t => t.Item1).ToList());
-                                                  }).ToList();
+            var sortedGroups = groupedDifferences
+                .OrderBy(pair => int.Parse(Regex.Match(pair.Key, @"Row (\d+)").Groups[1].Value))
+                .Select(pair =>
+                {
+                    var sortedDifferences = pair.Value.OrderBy(t => int.Parse(t.Item2)).ToList();
+                    return (pair.Key, sortedDifferences.Select(t => t.Item1).ToList());
+                }).ToList();
             return sortedGroups;
         }
-
-
-
-
 
         #endregion
 
         #region Display Functions
 
-        private void ShowColumnHeaderDifferences(IEnumerable<string> addedColumns, IEnumerable<string> removedColumns, string fileType)
+        private void ShowColumnHeaderDifferences(IEnumerable<string> addedColumns, IEnumerable<string> removedColumns,
+            string fileType)
         {
             textColumns.Clear();
 
@@ -340,7 +346,8 @@ namespace D2TxtCompare
             // If the number of added/removed entries are the same, then they have been changed instead
             if (addedColumns.Count() == removedColumns.Count())
             {
-                var addedAndRemovedHeaders = addedColumns.Zip(removedColumns, (added, removed) => $"{removed} -> {added}");
+                var addedAndRemovedHeaders =
+                    addedColumns.Zip(removedColumns, (added, removed) => $"{removed} -> {added}");
 
                 foreach (var headerPair in addedAndRemovedHeaders)
                 {
@@ -390,7 +397,6 @@ namespace D2TxtCompare
                     textColumns.SelectionFont = new Font(textColumns.Font, FontStyle.Regular);
                     textColumns.AppendText($"{headerPair}\n");
                 }
-                    
             }
 
             // Show added entries
@@ -422,7 +428,8 @@ namespace D2TxtCompare
             }
         }
 
-        private void ShowColumnHeaderDifferencesBatch(IEnumerable<string> addedColumns, IEnumerable<string> removedColumns, string fileType, string fileName)
+        private void ShowColumnHeaderDifferencesBatch(IEnumerable<string> addedColumns,
+            IEnumerable<string> removedColumns, string fileType, string fileName)
         {
             // Check if there are no differences
             if (!addedColumns.Any() && !removedColumns.Any())
@@ -465,7 +472,8 @@ namespace D2TxtCompare
             // If the number of added/removed entries are the same, then they have been changed instead
             if (addedColumns.Count() == removedColumns.Count())
             {
-                var addedAndRemovedHeaders = addedColumns.Zip(removedColumns, (added, removed) => $"{removed} -> {added}");
+                var addedAndRemovedHeaders =
+                    addedColumns.Zip(removedColumns, (added, removed) => $"{removed} -> {added}");
 
                 foreach (var headerPair in addedAndRemovedHeaders)
                 {
@@ -547,8 +555,8 @@ namespace D2TxtCompare
         }
 
 
-
-        private void ShowRowHeaderDifferences(IEnumerable<string> addedRows, IEnumerable<string> removedRows, string fileType)
+        private void ShowRowHeaderDifferences(IEnumerable<string> addedRows, IEnumerable<string> removedRows,
+            string fileType)
         {
             textRows.Clear();
 
@@ -664,12 +672,12 @@ namespace D2TxtCompare
             }
         }
 
-        private void ShowRowHeaderDifferencesBatch(IEnumerable<string> addedRows, IEnumerable<string> removedRows, string fileType, string fileName)
+        private void ShowRowHeaderDifferencesBatch(IEnumerable<string> addedRows, IEnumerable<string> removedRows,
+            string fileType, string fileName)
         {
             // Check if there are no differences
             if (!addedRows.Any() && !removedRows.Any())
             {
-                
                 textRows.SelectionColor = Color.DarkOrange;
                 textRows.SelectionFont = new Font(textRows.Font.FontFamily, 11, FontStyle.Bold);
                 textRows.AppendText(Environment.NewLine + fileName + Environment.NewLine);
@@ -806,41 +814,100 @@ namespace D2TxtCompare
                 return true;
 
             // Check for npc typo/name changes
-            if ((addedHeader.IndexOf("hratli", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("hralti", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("anya", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("drehya", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("hratli", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("hralti", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("anya", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("drehya", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // Cubemain hotfix
-            if ((addedHeader.IndexOf("firstLadderSeason", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("ladder", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("firstLadderSeason", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("ladder", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // DifficultyLevels hotfix
-            if ((addedHeader.IndexOf("MercenaryDamagePercentVSBoss", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("HireableBossDamagePercent", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("MercenaryDamagePercentVSBoss", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("HireableBossDamagePercent", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // Special condition for "itemstatcost" file
-            List<string> addedHeaders = new List<string> { "lasthitreactframe", "create_season", "bonus_mindamage", "bonus_maxdamage", "item_pierce_cold_immunity", "item_pierce_fire_immunity", "item_pierce_light_immunity", "item_pierce_poison_immunity", "item_pierce_damage_immunity", "item_pierce_magic_immunity", "item_charge_noconsume", "modifierlist_castid", "item_noconsume", "passive_mastery_noconsume", "passive_mastery_replenish_oncrit", "passive_mastery_gethit_rate", "passive_mastery_attack_speed" };
-            List<string> removedHeaders = new List<string> { "unused183", "unused184", "unused185", "unused186", "unused187", "unused189", "unused190", "unused191", "unused192", "unused193", "unused200", "unused202", "unused204", "unused205", "unused206", "unused207", "unused212" };
+            List<string> addedHeaders = new List<string>
+            {
+                "lasthitreactframe", "create_season", "bonus_mindamage", "bonus_maxdamage", "item_pierce_cold_immunity",
+                "item_pierce_fire_immunity", "item_pierce_light_immunity", "item_pierce_poison_immunity",
+                "item_pierce_damage_immunity", "item_pierce_magic_immunity", "item_charge_noconsume",
+                "modifierlist_castid", "item_noconsume", "passive_mastery_noconsume",
+                "passive_mastery_replenish_oncrit", "passive_mastery_gethit_rate", "passive_mastery_attack_speed"
+            };
+            List<string> removedHeaders = new List<string>
+            {
+                "unused183", "unused184", "unused185", "unused186", "unused187", "unused189", "unused190", "unused191",
+                "unused192", "unused193", "unused200", "unused202", "unused204", "unused205", "unused206", "unused207",
+                "unused212"
+            };
 
-            if ((addedHeaders.Contains(addedHeader, StringComparer.OrdinalIgnoreCase) && removedHeaders.Contains(removedHeader, StringComparer.OrdinalIgnoreCase)) || (addedHeaders.Contains(removedHeader, StringComparer.OrdinalIgnoreCase) && removedHeaders.Contains(addedHeader, StringComparer.OrdinalIgnoreCase)))
+            if ((addedHeaders.Contains(addedHeader, StringComparer.OrdinalIgnoreCase) &&
+                 removedHeaders.Contains(removedHeader, StringComparer.OrdinalIgnoreCase)) ||
+                (addedHeaders.Contains(removedHeader, StringComparer.OrdinalIgnoreCase) &&
+                 removedHeaders.Contains(addedHeader, StringComparer.OrdinalIgnoreCase)))
                 return true;
 
             // Itemtypes hotfix
-            if ((addedHeader.IndexOf("MaxSockets1", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MaxSock1", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MaxSockets2", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MaxSock25", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MaxSockets3", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MaxSock40", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("Any", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("None", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("MaxSockets1", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MaxSock1", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MaxSockets2", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MaxSock25", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MaxSockets3", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MaxSock40", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("Any", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("None", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // Levels hotfix
-            if ((addedHeader.IndexOf("MonLvl", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl1", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MonLvl(N)", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl2", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MonLvl(H)", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl3", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MonLvlEx", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl1Ex", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MonLvlEx(N)", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl2Ex", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("MonLvlEx(H)", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("MonLvl3Ex", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("MonLvl", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl1", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MonLvl(N)", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl2", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MonLvl(H)", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl3", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MonLvlEx", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl1Ex", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MonLvlEx(N)", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl2Ex", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("MonLvlEx(H)", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("MonLvl3Ex", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // Missiles hotfix
-            if ((addedHeader.IndexOf("nihlathakcontrol", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakcontrol", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakswoosh", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakswoosh", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakdebris1", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakdebris1", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakdebris2", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakdebris2", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakdebris3", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakdebris3", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakdebris4", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakdebris4", StringComparison.OrdinalIgnoreCase) != -1)
-                 || (addedHeader.IndexOf("nihlathakglow", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakglow", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakhole", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakhole", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakholelight", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakholelight", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakglow2", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakglow2", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("nihlathakbonechips", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("nehlithakbonechips", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("nihlathakcontrol", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakcontrol", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakswoosh", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakswoosh", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakdebris1", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakdebris1", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakdebris2", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakdebris2", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakdebris3", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakdebris3", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakdebris4", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakdebris4", StringComparison.OrdinalIgnoreCase) != -1)
+                || (addedHeader.IndexOf("nihlathakglow", StringComparison.OrdinalIgnoreCase) != -1 &&
+                    removedHeader.IndexOf("nehlithakglow", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakhole", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakhole", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakholelight", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakholelight", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakglow2", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakglow2", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("nihlathakbonechips", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("nehlithakbonechips", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             // Monstats hotfix
             bool changed = false;
 
-            Dictionary<string, string> mappings = new Dictionary<string, string> {
+            Dictionary<string, string> mappings = new Dictionary<string, string>
+            {
                 { "ShieldBlockOverride", "NoShldBlock" },
                 { "TreasureClass", "TreasureClass1" },
                 { "TreasureClassChamp", "TreasureClass2" },
@@ -872,31 +939,54 @@ namespace D2TxtCompare
                 return true;
 
             //Objects hotfix
-            if ((addedHeader.IndexOf("*Description", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("description - not loaded", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*Description", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("description - not loaded", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //Runes hotfix
-            if ((addedHeader.IndexOf("*RunesUsed", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("*runes", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("firstLadderSeason", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("server", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*RunesUsed", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("*runes", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("firstLadderSeason", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("server", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //Setitems hotfix
-            if ((addedHeader.IndexOf("*ItemName", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("*item", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*ItemName", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("*item", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //Shrines hotfix
-            if ((addedHeader.IndexOf("Name", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Shrine Type", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*Shrine Type", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Shrine name", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*Effect", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Effect", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("Name", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Shrine Type", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*Shrine Type", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Shrine name", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*Effect", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Effect", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //TreasureClassEx hotfix
-            if ((addedHeader.IndexOf("*ItemProbSum", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("SumItems", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*ItemProbTotal", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("TotalProb", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*TreasureClassDropChance", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("DropChance", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*eol", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Term", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*ItemProbSum", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("SumItems", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*ItemProbTotal", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("TotalProb", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*TreasureClassDropChance", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("DropChance", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*eol", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Term", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //UniqueItems hotfix
-            if ((addedHeader.IndexOf("*ItemName", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("*type", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*Shrine Type", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Shrine name", StringComparison.OrdinalIgnoreCase) != -1) || (addedHeader.IndexOf("*Effect", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("Effect", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*ItemName", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("*type", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*Shrine Type", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Shrine name", StringComparison.OrdinalIgnoreCase) != -1) ||
+                (addedHeader.IndexOf("*Effect", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("Effect", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             //Weapons hotfix
-            if ((addedHeader.IndexOf("*comment", StringComparison.OrdinalIgnoreCase) != -1 && removedHeader.IndexOf("special", StringComparison.OrdinalIgnoreCase) != -1))
+            if ((addedHeader.IndexOf("*comment", StringComparison.OrdinalIgnoreCase) != -1 &&
+                 removedHeader.IndexOf("special", StringComparison.OrdinalIgnoreCase) != -1))
                 return true;
 
             return false;
@@ -908,9 +998,11 @@ namespace D2TxtCompare
             string rtf = "";
 
             if (btnViewMode.Tag == "Light")
-                rtf = @"{\rtf1\ansi\deff0{\colortbl ;\red0\green0\blue128;\red220\green220\blue220;}\f0"; // Midnight Blue and Gainsboro colors
+                rtf =
+                    @"{\rtf1\ansi\deff0{\colortbl ;\red0\green0\blue128;\red220\green220\blue220;}\f0"; // Midnight Blue and Gainsboro colors
             else
-                rtf = @"{\rtf1\ansi\deff0{\colortbl ;\red65\green105\blue225;\red220\green220\blue220;}\f0"; // Royal Blue and Gainsboro colors
+                rtf =
+                    @"{\rtf1\ansi\deff0{\colortbl ;\red65\green105\blue225;\red220\green220\blue220;}\f0"; // Royal Blue and Gainsboro colors
 
             bool isFirstGroup = true; // Flag to track the first group
 
@@ -942,15 +1034,17 @@ namespace D2TxtCompare
                 isFirstGroup = false;
                 rtf += "\\par "; // Add a blank line after each group
             }
+
             rtf += "}";
             return rtf;
         }
 
 
-
-        private string FormatRtfBatch(List<(string, List<string>)> groupedDifferences, string fileName, string columnHeader)
+        private string FormatRtfBatch(List<(string, List<string>)> groupedDifferences, string fileName,
+            string columnHeader)
         {
-            string rtf = @"{\rtf1\ansi\deff0{\colortbl ;\red255\green140\blue0;\red0\green0\blue128;\red255\green0\blue0;}\f0";
+            string rtf =
+                @"{\rtf1\ansi\deff0{\colortbl ;\red255\green140\blue0;\red0\green0\blue128;\red255\green0\blue0;}\f0";
             bool isFirstGroup = true; // Flag to track the first group
 
             // Extract only the filename without the folder
@@ -984,6 +1078,7 @@ namespace D2TxtCompare
                 isFirstGroup = false;
                 rtf += "\\par "; // Add a blank line after each group
             }
+
             rtf += "}";
             return rtf;
         }
@@ -1039,7 +1134,9 @@ namespace D2TxtCompare
                 sourceFolderPath = @"TXT\73090";
             if (dropSource.SelectedIndex == 14)
                 sourceFolderPath = @"TXT\77312";
-            if (dropSource.SelectedIndex == 15 && !dropSource.Items.Contains("Custom (Loaded)"))
+            if (dropSource.SelectedIndex == 15)
+                sourceFolderPath = @"TXT\91636";
+            if (dropSource.SelectedIndex == 16 && !dropSource.Items.Contains("Custom (Loaded)"))
             {
                 FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
                 if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
@@ -1048,7 +1145,8 @@ namespace D2TxtCompare
 
                     if (dropSource.Items.Count > 0)
                     {
-                        dropSource.Items[dropSource.Items.Count - 1] = "Custom (Loaded)"; // Update text to display loaded status
+                        dropSource.Items[dropSource.Items.Count - 1] =
+                            "Custom (Loaded)"; // Update text to display loaded status
                         dropSource.SelectedIndex = dropSource.Items.Count - 1;
                     }
                     else
@@ -1090,7 +1188,9 @@ namespace D2TxtCompare
                 targetFolderPath = @"TXT\73090";
             if (dropTarget.SelectedIndex == 14)
                 targetFolderPath = @"TXT\77312";
-            if (dropTarget.SelectedIndex == 15 && !dropTarget.Items.Contains("Custom (Loaded)"))
+            if (dropTarget.SelectedIndex == 15)
+                targetFolderPath = @"TXT\91636";
+            if (dropTarget.SelectedIndex == 16 && !dropTarget.Items.Contains("Custom (Loaded)"))
             {
                 FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
                 if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
@@ -1099,7 +1199,8 @@ namespace D2TxtCompare
 
                     if (dropTarget.Items.Count > 0)
                     {
-                        dropTarget.Items[dropTarget.Items.Count - 1] = "Custom (Loaded)"; // Update text to display loaded status
+                        dropTarget.Items[dropTarget.Items.Count - 1] =
+                            "Custom (Loaded)"; // Update text to display loaded status
                         dropTarget.SelectedIndex = dropTarget.Items.Count - 1;
                     }
                     else
@@ -1114,7 +1215,6 @@ namespace D2TxtCompare
                 UpdateRichTextBox(sourceFolderPath, targetFolderPath, textFiles);
                 CompareFiles(sourceFolderPathC, targetFolderPathC);
             }
-
         }
 
         //Show all files that exist in both comparison folders
@@ -1129,7 +1229,8 @@ namespace D2TxtCompare
                 {
                     foreach (string file2 in tFilenames)
                     {
-                        if (string.Equals(Path.GetFileName(file1), Path.GetFileName(file2), StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(Path.GetFileName(file1), Path.GetFileName(file2),
+                                StringComparison.OrdinalIgnoreCase))
                             comboBox.Items.Add(Path.GetFileName(file1));
                     }
                 }
@@ -1138,11 +1239,13 @@ namespace D2TxtCompare
                     comboBox.SelectedIndex = 0;
             }
             else
-                Debug.WriteLine("Directory does not exist: " + directoryPath, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine("Directory does not exist: " + directoryPath, "Error", MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
         }
 
         //Show all files that have been added/removed between comparison folders
-        private void UpdateRichTextBox(string sourcePath, string directoryPath, System.Windows.Forms.RichTextBox richTextBox)
+        private void UpdateRichTextBox(string sourcePath, string directoryPath,
+            System.Windows.Forms.RichTextBox richTextBox)
         {
             if (Directory.Exists(sourcePath) && Directory.Exists(directoryPath))
             {
@@ -1166,6 +1269,7 @@ namespace D2TxtCompare
                             break;
                         }
                     }
+
                     if (!found)
                     {
                         filesOnlyInSource.Add(fileName1); //Add to found list
@@ -1186,6 +1290,7 @@ namespace D2TxtCompare
                             break;
                         }
                     }
+
                     if (!found)
                     {
                         filesOnlyInTarget.Add(fileName2); //Add to not found list
@@ -1227,7 +1332,6 @@ namespace D2TxtCompare
         }
 
 
-
         //User included new rows in value breakdown
         private void checkNewValues_CheckedChanged(object sender, EventArgs e)
         {
@@ -1254,10 +1358,8 @@ namespace D2TxtCompare
                     this.Refresh();
                 }
             }
-            else
-                if (sourceFolderPath.Length > 0)
+            else if (sourceFolderPath.Length > 0)
             {
-
                 textValues.Clear();
                 sourceFolderPathC = Path.Combine(sourceFolderPath, dropFiles.Text);
                 targetFolderPathC = Path.Combine(targetFolderPath, dropFiles.Text);
@@ -1268,7 +1370,6 @@ namespace D2TxtCompare
                 textSearch.Text = "Search Term(s)";
                 btnBatchLoad.ForeColor = Color.BurlyWood;
             }
-
         }
 
         //User opened source file
@@ -1321,7 +1422,8 @@ namespace D2TxtCompare
 
             //Adjust seek position to assume first match is already selected
             if (currentSearchIndex == 0)
-                currentSearchIndex = textValues.Text.IndexOf(word, currentSearchIndex, StringComparison.OrdinalIgnoreCase) + word.Length;
+                currentSearchIndex =
+                    textValues.Text.IndexOf(word, currentSearchIndex, StringComparison.OrdinalIgnoreCase) + word.Length;
             int index = textValues.Text.IndexOf(word, currentSearchIndex, StringComparison.OrdinalIgnoreCase);
 
             if (index >= 0)
@@ -1373,7 +1475,8 @@ namespace D2TxtCompare
             textValues.SelectionLength = textValues.Text.Length;
             textValues.SelectionBackColor = textValues.BackColor;
 
-            int index = textValues.Text.LastIndexOf(word, currentSearchIndex - 1, currentSearchIndex, StringComparison.OrdinalIgnoreCase);
+            int index = textValues.Text.LastIndexOf(word, currentSearchIndex - 1, currentSearchIndex,
+                StringComparison.OrdinalIgnoreCase);
 
             if (index >= 0)
             {
